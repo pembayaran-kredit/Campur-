@@ -1,0 +1,273 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Social Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+        }
+        .app-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .app-card:active {
+            transform: scale(0.95);
+        }
+        .iframe-container {
+            height: calc(100vh - 64px);
+            display: none;
+        }
+        .active-view {
+            display: block;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header / Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50 px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="showDashboard()">
+            <div class="bg-blue-600 p-2 rounded-lg text-white">
+                <i class="fas fa-th-large"></i>
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">SocialHub</h1>
+        </div>
+        <div id="active-title" class="hidden font-semibold text-gray-600 truncate max-w-[150px]">Dashboard</div>
+        <button id="back-btn" class="hidden bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm font-medium transition" onclick="showDashboard()">
+            <i class="fas fa-home mr-1"></i> Beranda
+        </button>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" class="p-4 max-w-4xl mx-auto">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Halo! 👋</h2>
+            <p class="text-gray-500">Pilih platform yang ingin Anda buka.</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative mb-8">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                <i class="fas fa-search"></i>
+            </span>
+            <input type="text" id="searchInput" placeholder="Cari aplikasi..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm" onkeyup="filterApps()">
+        </div>
+
+        <!-- Apps Grid -->
+        <div id="appsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <!-- WhatsApp -->
+            <div class="app-item" data-name="whatsapp">
+                <div onclick="openApp('https://web.whatsapp.com', 'WhatsApp', '#25D366')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-green-100">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">WhatsApp</span>
+                </div>
+            </div>
+
+            <!-- Facebook -->
+            <div class="app-item" data-name="facebook">
+                <div onclick="openApp('https://m.facebook.com', 'Facebook', '#1877F2')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-[#1877F2] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-blue-100">
+                        <i class="fab fa-facebook-f"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">Facebook</span>
+                </div>
+            </div>
+
+            <!-- Instagram -->
+            <div class="app-item" data-name="instagram">
+                <div onclick="openApp('https://www.instagram.com', 'Instagram', '#E4405F')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-pink-100">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">Instagram</span>
+                </div>
+            </div>
+
+            <!-- Twitter / X -->
+            <div class="app-item" data-name="twitter x">
+                <div onclick="openApp('https://mobile.x.com', 'Twitter (X)', '#000000')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-black rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-gray-200">
+                        <i class="fab fa-x-twitter"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">Twitter (X)</span>
+                </div>
+            </div>
+
+            <!-- YouTube -->
+            <div class="app-item" data-name="youtube">
+                <div onclick="openApp('https://m.youtube.com', 'YouTube', '#FF0000')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-[#FF0000] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-red-100">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">YouTube</span>
+                </div>
+            </div>
+
+            <!-- TikTok -->
+            <div class="app-item" data-name="tiktok">
+                <div onclick="openApp('https://www.tiktok.com', 'TikTok', '#000000')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-black rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-gray-200">
+                        <i class="fab fa-tiktok"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">TikTok</span>
+                </div>
+            </div>
+
+            <!-- LinkedIn -->
+            <div class="app-item" data-name="linkedin">
+                <div onclick="openApp('https://www.linkedin.com', 'LinkedIn', '#0A66C2')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-[#0A66C2] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-blue-100">
+                        <i class="fab fa-linkedin-in"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">LinkedIn</span>
+                </div>
+            </div>
+
+            <!-- Telegram -->
+            <div class="app-item" data-name="telegram">
+                <div onclick="openApp('https://web.telegram.org', 'Telegram', '#0088cc')" class="app-card bg-white p-5 rounded-2xl shadow-sm flex flex-col items-center justify-center cursor-pointer hover:shadow-md border border-gray-50">
+                    <div class="w-14 h-14 bg-[#0088cc] rounded-full flex items-center justify-center text-white text-2xl mb-3 shadow-lg shadow-blue-100">
+                        <i class="fab fa-telegram-plane"></i>
+                    </div>
+                    <span class="font-semibold text-gray-700">Telegram</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="noResult" class="hidden text-center py-10">
+            <i class="fas fa-search text-gray-300 text-5xl mb-3"></i>
+            <p class="text-gray-500">Aplikasi tidak ditemukan.</p>
+        </div>
+    </main>
+
+    <!-- Browser View Area -->
+    <div id="appViewer" class="iframe-container bg-white">
+        <div id="loading" class="absolute inset-0 flex flex-col items-center justify-center bg-white z-10">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600 mb-4"></div>
+            <p class="text-gray-600 animate-pulse">Menghubungkan ke <span id="loading-app-name">Platform</span>...</p>
+        </div>
+        <iframe id="browserFrame" src="" class="w-full h-full border-none"></iframe>
+    </div>
+
+    <!-- Info Modal (Custom Message Box) -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <div id="modal-icon" class="text-3xl mb-4 text-blue-600">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold mb-2">Pemberitahuan</h3>
+            <p id="modal-text" class="text-gray-600 mb-6"></p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const dashboard = document.getElementById('dashboard');
+        const appViewer = document.getElementById('appViewer');
+        const browserFrame = document.getElementById('browserFrame');
+        const backBtn = document.getElementById('back-btn');
+        const activeTitle = document.getElementById('active-title');
+        const loading = document.getElementById('loading');
+        const loadingAppName = document.getElementById('loading-app-name');
+
+        function openApp(url, name, themeColor) {
+            // Beberapa platform melarang dimuat di dalam iframe (X-Frame-Options)
+            // Sebagai solusi aplikasi "Web View", kita beri peringatan jika gagal muat
+            // Namun untuk simulasi aplikasi mobile, kita coba tampilkan.
+            
+            loadingAppName.innerText = name;
+            loading.style.display = 'flex';
+            
+            dashboard.classList.add('hidden');
+            appViewer.classList.add('active-view');
+            backBtn.classList.remove('hidden');
+            activeTitle.classList.remove('hidden');
+            activeTitle.innerText = name;
+            activeTitle.style.color = themeColor;
+
+            browserFrame.src = url;
+
+            // Simulasi selesai loading
+            browserFrame.onload = () => {
+                loading.style.display = 'none';
+            };
+
+            // Jika dalam 5 detik tidak load, tetap hilangkan loading screen
+            // Karena beberapa site memblokir iframe rendering secara diam-diam
+            setTimeout(() => {
+                if (loading.style.display !== 'none') {
+                    loading.style.display = 'none';
+                    showModal(
+                        "Kendala Keamanan Situs", 
+                        `Beberapa platform seperti ${name} mungkin membatasi tampilan di dalam aplikasi pihak ketiga karena kebijakan keamanan. Jika layar tetap kosong, silakan buka langsung di browser.`
+                    );
+                }
+            }, 5000);
+        }
+
+        function showDashboard() {
+            dashboard.classList.remove('hidden');
+            appViewer.classList.remove('active-view');
+            backBtn.classList.add('hidden');
+            activeTitle.classList.add('hidden');
+            browserFrame.src = "";
+        }
+
+        function filterApps() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const apps = document.getElementsByClassName('app-item');
+            const noResult = document.getElementById('noResult');
+            let visibleCount = 0;
+
+            for (let i = 0; i < apps.length; i++) {
+                const name = apps[i].getAttribute('data-name');
+                if (name.includes(input)) {
+                    apps[i].style.display = "block";
+                    visibleCount++;
+                } else {
+                    apps[i].style.display = "none";
+                }
+            }
+
+            noResult.style.display = visibleCount === 0 ? "block" : "none";
+        }
+
+        function showModal(title, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-text').innerText = text;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        // Handle offline status
+        window.addEventListener('offline', () => {
+            showModal("Koneksi Terputus", "Pastikan perangkat Anda terhubung ke internet untuk menggunakan aplikasi ini.");
+        });
+    </script>
+</body>
+</html>
+
+```
